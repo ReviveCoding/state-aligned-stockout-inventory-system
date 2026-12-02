@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 
 import numpy as np
@@ -84,29 +85,63 @@ def run_open_loop_policy(
     Every model must cover exactly the same truth keys. Orders enter an open-order
     pipeline and arrive only after the configured lead time.
     """
+    prepared = _prepare_series(forecast, truth, cfg)
+    initial = initial_inventory_by_series or common_initial_inventory(forecast, cfg)
+    return _simulate_prepared(prepared, cfg, policy_scale_by_model or {}, initial)
+
+
+@dataclass(frozen=True)
+class _PreparedSeries:
+    model: str
+    series_id: str
+    dates: list[int]
+    demands: list[float]
+    targets: list[float]
+
+
+def _prepare_series(forecast: pd.DataFrame, truth: pd.DataFrame, cfg: InventoryConfig) -> list[_PreparedSeries]:
     truth_keys = truth[["series_id", "date_idx"]].drop_duplicates()
     actual_keys = forecast[["series_id", "date_idx"]].drop_duplicates()
     if set(map(tuple, truth_keys.to_numpy())) != set(map(tuple, actual_keys.to_numpy())):
         raise ValueError("forecast and truth must have identical keys")
-    rows: list[dict] = []
-    policy_scale_by_model = policy_scale_by_model or {}
+    prepared = []
     working = forecast.copy()
     working["service_quantile"] = _service_quantile(working, cfg.service_level)
-    initial_inventory_by_series = initial_inventory_by_series or common_initial_inventory(working, cfg)
     truth_lookup = truth.set_index(["series_id", "date_idx"])["demand"]
     for (model, series_id), sub in working.groupby(["model", "series_id"], sort=False):
         sub = sub.sort_values("date_idx").reset_index(drop=True)
+        dates = [int(value) for value in sub["date_idx"]]
+        demands = [float(truth_lookup.loc[(series_id, day)]) for day in dates]
+        protection = cfg.lead_time_days + cfg.review_period_days
+        quantiles = sub["service_quantile"]
+        targets = [
+            float(quantiles.iloc[i + 1:i + 1 + protection].sum())
+            for i in range(len(sub) - protection)
+        ]
+        prepared.append(_PreparedSeries(model, series_id, dates, demands, targets))
+    return prepared
+
+
+def _simulate_prepared(
+    prepared: list[_PreparedSeries],
+    cfg: InventoryConfig,
+    policy_scale_by_model: dict[str, float],
+    initial_inventory_by_series: dict[str, float],
+) -> pd.DataFrame:
+    rows: list[dict] = []
+    for series in prepared:
+        model, series_id = series.model, series.series_id
         policy_scale = float(policy_scale_by_model.get(model, 1.0))
         on_hand = float(initial_inventory_by_series[str(series_id)])
         initial_on_hand = on_hand
-        open_orders: list[tuple[int, float]] = []
-        for idx, row in sub.iterrows():
-            date_idx = int(row["date_idx"])
-            arrivals = sum(quantity for due, quantity in open_orders if due <= date_idx)
-            open_orders = [(due, quantity) for due, quantity in open_orders if due > date_idx]
+        open_orders: deque[tuple[int, float]] = deque()
+        for idx, (date_idx, demand) in enumerate(zip(series.dates, series.demands)):
+            due_quantities = []
+            while open_orders and open_orders[0][0] <= date_idx:
+                due_quantities.append(open_orders.popleft()[1])
+            arrivals = sum(due_quantities)
             on_hand += arrivals
             opening_inventory = on_hand
-            demand = float(truth_lookup.loc[(series_id, date_idx)])
             sales = min(on_hand, demand)
             lost_sales = max(0.0, demand - on_hand)
             on_hand = max(0.0, on_hand - sales)
@@ -116,15 +151,10 @@ def run_open_loop_policy(
             # Decisions are made after the current period's demand. Therefore
             # the protection target must start at the next period and orders
             # may only be placed on configured review epochs.
-            protection_periods = cfg.lead_time_days + cfg.review_period_days
-            protection_start = idx + 1
-            protection_end = protection_start + protection_periods
-            decision_eligible = protection_end <= len(sub)
+            decision_eligible = idx < len(series.targets)
             is_review_period = (idx % cfg.review_period_days == 0) and decision_eligible
             if decision_eligible:
-                target = policy_scale * float(
-                    sub.iloc[protection_start:protection_end]["service_quantile"].sum()
-                )
+                target = policy_scale * series.targets[idx]
             else:
                 # Do not place terminal orders whose complete protection window
                 # lies outside the evaluation horizon. Such orders incur cost
@@ -232,10 +262,9 @@ def tune_policy_scales(
     )
     baseline_fill = summarize_inventory(baseline_frame)["seasonal_naive"]["fill_rate"]
     for model, sub in forecast.groupby("model"):
+        prepared = _prepare_series(sub, truth, cfg)
         for scale in scales:
-            simulation = run_open_loop_policy(
-                sub, truth, cfg, {model: scale}, initial_inventory_by_series=initial_state
-            )
+            simulation = _simulate_prepared(prepared, cfg, {model: scale}, initial_state)
             summary = summarize_inventory(simulation)[model]
             rows.append(
                 {
