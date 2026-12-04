@@ -94,3 +94,35 @@ def test_decision_aware_router_respects_wape_guardrail_and_uses_cost():
         routing.loc[0, "routing_reason"]
         == "lowest_validation_cost_within_wape_guardrail"
     )
+
+
+def test_decision_router_handles_interleaved_positions_and_incomplete_candidates(monkeypatch):
+    import pytest
+    from inventory_ai.models.router import learn_decision_aware_router
+    from inventory_ai.simulation.inventory import InventoryConfig
+
+    truth = pd.DataFrame(
+        {"series_id": ["a"] * 4 + ["b"] * 4, "date_idx": [1, 2, 3, 4] * 2, "demand": 10.0}
+    )
+    rows = pd.concat(
+        [_forecast(m, s, [10.0] * 4) for m in ("seasonal_naive", "alternate") for s in "ab"],
+        ignore_index=True,
+    )
+    rows = rows[~((rows.model == "alternate") & (rows.series_id == "b") & (rows.date_idx == 4))]
+    # The simulator normally rejects incomplete forecasts first. Exercise the
+    # router's own coverage and tie checks with an independent cost table.
+    from inventory_ai.simulation import inventory
+    monkeypatch.setattr(inventory, "run_open_loop_by_model",
+                        lambda forecasts, *args, **kwargs: forecasts.assign(cost=0.0))
+    args = (truth, InventoryConfig(), {"seasonal_naive": 1.0, "alternate": 1.0})
+    expected = learn_decision_aware_router(rows, *args, min_validation_rows=2)
+    shuffled = rows.sample(frac=1, random_state=22)
+    shuffled.index = [-19] * len(shuffled)
+    actual = learn_decision_aware_router(shuffled, *args, min_validation_rows=2)
+    pd.testing.assert_frame_equal(actual, expected)
+    assert actual.selected_model.tolist() == ["alternate", "seasonal_naive"]
+    partial = shuffled[~((shuffled.model == "seasonal_naive") & (shuffled.series_id == "b"))]
+    with pytest.raises(ValueError, match="baseline lacks complete validation coverage for b"):
+        learn_decision_aware_router(partial, *args)
+    with pytest.raises(ValueError, match="router baseline is missing"):
+        learn_decision_aware_router(shuffled[shuffled.model == "alternate"], *args)
