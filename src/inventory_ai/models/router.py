@@ -158,13 +158,13 @@ def learn_decision_aware_router(
     cost_by_series_model = (
         simulation.groupby(["series_id", "model"])["cost"].sum().to_dict()
     )
+    positions = validation_forecasts.groupby("series_id", sort=False).indices
     rows: list[dict] = []
     for series_id, truth_sub in validation_truth.groupby("series_id", sort=True):
         expected = set(map(tuple, truth_sub[["series_id", "date_idx"]].to_numpy()))
         stats: dict[str, dict[str, float | int]] = {}
-        for model, model_frame in validation_forecasts[
-            validation_forecasts["series_id"].eq(series_id)
-        ].groupby("model", sort=True):
+        forecasts = validation_forecasts.iloc[positions.get(series_id, [])]
+        for model, model_frame in forecasts.groupby("model", sort=True):
             actual = set(map(tuple, model_frame[["series_id", "date_idx"]].to_numpy()))
             if actual == expected:
                 stats[str(model)] = forecast_metrics(model_frame, truth_sub)
