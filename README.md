@@ -89,7 +89,7 @@ The release candidate includes a development-to-confirmation M5 evidence protoco
 - **Selection contract:** candidates must satisfy validation WAPE, worst-slice, service-level, and interval-sharpness constraints before validation inventory cost is optimized.
 - **Boundary:** this is offline M5 benchmark evidence on a 240-series confirmation cohort. It is not full-M5, external-retailer, production, GPU, Chronos zero-shot, or LoRA validation.
 
-For local Windows execution, use `Amazon08_run_verified_v4.ps1`, which discovers the local M5 archive and writes a runtime-specific config. The checked-in M5 configs retain the portable `/mnt/data/m5-forecasting-accuracy.zip` convention used by the repository's portable and archive paths.
+For local Windows execution, use `Amazon08_run_verified_v4.ps1`, which discovers the local M5 archive and writes a runtime-specific config. The M5 configurations expect `data/raw/m5-forecasting-accuracy.zip` relative to the repository root. To keep the archive elsewhere, set `data.m5_zip_path` in a local copy of the selected configuration.
 
 ## Version 0.6 hardening
 

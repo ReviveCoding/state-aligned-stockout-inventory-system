@@ -10,7 +10,7 @@ import yaml
 @dataclass(frozen=True)
 class DataConfig:
     source: str = "synthetic"
-    m5_zip_path: str = "/mnt/data/m5-forecasting-accuracy.zip"
+    m5_zip_path: str = "data/raw/m5-forecasting-accuracy.zip"
     n_series: int = 24
     series_offset: int = 0
     history_days: int = 140
