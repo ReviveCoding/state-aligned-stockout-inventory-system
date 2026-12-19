@@ -41,6 +41,9 @@ def include(path: Path) -> bool:
         or path.suffix in EXCLUDED_SUFFIXES
     ):
         return False
+    # The source release must not redistribute locally supplied datasets.
+    if path.parts[:2] == ("data", "raw"):
+        return path == Path("data/raw/.gitkeep")
     # Processed datasets and run-specific manifests are reproducible and should
     # not be shipped in a source release. The package manifest is regenerated.
     if len(path.parts) >= 2 and path.parts[:2] == ("data", "processed") and path.name != ".gitkeep":
