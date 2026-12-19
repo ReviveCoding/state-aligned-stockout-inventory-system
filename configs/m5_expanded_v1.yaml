@@ -3,7 +3,7 @@ run_name: m5_expanded_v1
 
 data:
   source: m5
-  m5_zip_path: /mnt/data/m5-forecasting-accuracy.zip
+  m5_zip_path: data/raw/m5-forecasting-accuracy.zip
   n_series: 240
   history_days: 224
   controlled_stockout_rate: 0.12

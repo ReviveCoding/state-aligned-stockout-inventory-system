@@ -53,7 +53,7 @@ This runs, as independent commands:
 
 ## M5 verification
 
-Place the archive at the path configured in `configs/m5_smoke.yaml`, currently `/mnt/data/m5-forecasting-accuracy.zip`.
+Place the archive at the path configured in `configs/m5_smoke.yaml`, currently `data/raw/m5-forecasting-accuracy.zip`.
 
 ```bash
 make verify-m5
