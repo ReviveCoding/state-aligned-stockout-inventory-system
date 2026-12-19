@@ -182,7 +182,9 @@ def _balanced_panel_sample(panel: pd.DataFrame, max_rows: int = 5_000) -> pd.Dat
     )
 
 
-def _load_data(cfg: PipelineConfig) -> tuple[pd.DataFrame, str, str | None]:
+def _load_data(
+    cfg: PipelineConfig, m5_path: Path | None = None
+) -> tuple[pd.DataFrame, str, str | None]:
     source = cfg.data.source
     if source == "synthetic":
         return (
@@ -192,10 +194,12 @@ def _load_data(cfg: PipelineConfig) -> tuple[pd.DataFrame, str, str | None]:
             "synthetic",
             None,
         )
+    if m5_path is None:
+        m5_path = Path(cfg.data.m5_zip_path)
     if source == "m5":
         return (
             load_m5_sample(
-                cfg.data.m5_zip_path,
+                m5_path,
                 cfg.data.n_series,
                 cfg.data.history_days,
                 series_offset=cfg.data.series_offset,
@@ -205,7 +209,7 @@ def _load_data(cfg: PipelineConfig) -> tuple[pd.DataFrame, str, str | None]:
         )
     try:
         frame = load_m5_sample(
-            cfg.data.m5_zip_path,
+            m5_path,
             cfg.data.n_series,
             cfg.data.history_days,
             series_offset=cfg.data.series_offset,
@@ -265,7 +269,9 @@ def _run_pipeline_impl(cfg: PipelineConfig, root: str | Path) -> dict:
         directory.mkdir(parents=True, exist_ok=True)
     _reset_owned_outputs(reports, artifacts)
 
-    raw, data_source, fallback_reason = _load_data(cfg)
+    m5_path = root_path / cfg.data.m5_zip_path
+    raw, data_source, fallback_reason = _load_data(cfg, m5_path)
+    m5_digest = sha256_file(m5_path) if data_source == "m5" else None
     panel = _prepare_panel(raw, cfg)
     _progress("data prepared", started)
     write_csv(processed / "training_panel_sample.csv", _balanced_panel_sample(panel))
@@ -639,9 +645,8 @@ def _run_pipeline_impl(cfg: PipelineConfig, root: str | Path) -> dict:
         "data_source": data_source,
         "data_fallback_reason": fallback_reason,
     }
-    m5_path = Path(cfg.data.m5_zip_path)
-    if data_source == "m5" and m5_path.exists():
-        input_manifest["m5_sha256"] = sha256_file(m5_path)
+    if m5_digest is not None:
+        input_manifest["m5_sha256"] = m5_digest
     input_manifest["metrics"] = metrics
     input_manifest["release"] = release
     # Record only artifacts produced by this pipeline stage. Downstream stages
