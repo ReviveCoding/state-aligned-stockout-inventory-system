@@ -1,0 +1,195 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Separating censored sales from demand in inventory planning},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize state-aligned-stockout-inventory-system}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Separating censored sales from demand in inventory planning}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Separating censored sales from demand in inventory planning\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+A sale records what could be supplied. When available stock limits sales, the observation gives a lower bound on demand. The M5 study evaluates recovery under controlled censoring and tests the inventory consequences of choosing forecasts subject to reliability constraints.
+
+\sub{Main finding}
+
+The uncured sales series has equal MAE and absolute negative bias under artificial censoring. Recovery reduces underestimation substantially while introducing positive overshoots. The two effects can be reconstructed separately.
+
+\sub{Selection before confirmation}
+
+An initial 240-series cohort exposed a weakness in minimizing simulated cost without forecast constraints. A second deterministic cohort of 240 series starts at offset 240. The overlap check found no shared series. Keep calibration, validation and test origins separate.
+
+The revised rule screens candidate models and scales for WAPE, worst-slice error, service level and interval sharpness on validation. Only feasible candidates compete on inventory cost. Sequential quantile calibration supplies uncertainty estimates, and correlated scenario paths support inventory decisions at consistent aggregation levels.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Seasonal reference and selected router & Demand recovery and inventory cost & M5 confirmation \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/tree/fbb540a3268f3fe03c062d693a866f389c694f58}{\texttt{fbb540a3268f}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Confirmation results}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.61116\dimexpr\linewidth-9pt\relax}>{\raggedright\arraybackslash}p{0.38884\dimexpr\linewidth-9pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Measurement \\
+\midrule
+Controlled censoring rows & 10,414 \\
+Raw to recovered MAE & 6.3824 to 5.2522 \\
+Raw to recovered signed bias & \ensuremath{-}6.3824 to \ensuremath{-}2.0196 \\
+Selected router WAPE & 0.37977 \\
+Empirical coverage of 80\% intervals & 80.36\% \\
+Simulated fill rate & 94.61\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The selected router reduced WAPE by 16.56\% and simulated inventory cost by 18.17\% versus the seasonal reference. Fill rate increased 0.103 percentage points. The interval-width ratio was 1.078, so the coverage result came with wider intervals. The cost win rate of 88.33\% also leaves series for which the router did not win.
+
+\sub{Numerical check}
+
+\mathline{100(1-5.2522/6.3824)\approx17.71\%}
+
+The reconstruction reduction uses rows where latent demand is known by construction. The separate WAPE comparison spans forecast origins. A policy can reduce the first quantity yet change demand visibility in a closed loop.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How much recovered demand overshoots?}
+
+Define error $e$ as estimated minus known uncensored demand. Let $e_+$ and $e_-$ denote the positive and negative parts, both nonnegative. Use the same row weights for mean absolute error $A$ and signed bias $b$.
+
+\sub{Proposition}
+
+The mean error in each direction follows from the two published aggregates. Neither requires the underlying distribution of errors.
+
+\mathline{E[e_+]=\frac{A+b}{2},\qquad E[e_-]=\frac{A-b}{2}.}
+
+\textbf{Derivation.} The identities $|e|=e_++e_-$ and $e=e_+-e_-$ hold row by row. Average and solve the two linear equations. From the displayed raw values the means are zero and 6.3824. After recovery they become 1.6163 and 3.6359. The reduction in average negative error is therefore 2.7465 units.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Overshoot unit cost & \bfseries\color{Teal} Recovered loss & \bfseries\color{Teal} Change from raw \\
+\midrule
+0.5 & 4.44405 & \ensuremath{-}1.93835 \\
+1 & 5.2522 & \ensuremath{-}1.1302 \\
+1.5 & 6.06035 & \ensuremath{-}0.32205 \\
+2 & 6.8685 & 0.4861 \\
+3 & 8.4848 & 2.1024 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+With a shortage price of one and the displayed hypothetical excess prices, the crossover is near 1.70. This loss prices reconstruction errors on artificially censored rows. Inventory cost also depends on timing, replenishment and future stock.
+
+\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+\kicker{Audit unit\quad series and forecast origin}
+
+Restore the uncensored labels only for scoring. Recompute both one-sided sums on the same 10,414 rows. Check the series exclusion list against the first cohort before reproducing the inventory comparison. In the feedback experiment allow the action to change future observable sales.
+
+\sub{Statistical considerations}
+
+At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
+
+For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
+
+\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
+
+Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
+
+Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
+
+\sub{Audit}
+
+Check the confirmation metrics and release report together. The distinct closed-loop replay records a cost increase of about 0.60\% and a 14.85\% reduction in lost sales. Its feedback changes subsequent observations. The 18.17\% saving therefore belongs to the specified inventory comparison only. Reproduction requires the configured M5 archive. Artificial censoring supplies known demand for evaluation and cannot establish latent demand in an actual stockout.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{state-aligned-stockout-inventory-system}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/reports/m5_expanded_v2_confirmation/release_report.md}{reports/\allowbreak{}m5\_\allowbreak{}expanded\_\allowbreak{}v2\_\allowbreak{}confirmation/\allowbreak{}release\_\allowbreak{}report.md}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/reports/m5_expanded_v2_confirmation/metrics_summary.json}{reports/\allowbreak{}m5\_\allowbreak{}expanded\_\allowbreak{}v2\_\allowbreak{}confirmation/\allowbreak{}metrics\_\allowbreak{}summary.json}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/reports/m5_expanded_v2_confirmation/release_gate.json}{reports/\allowbreak{}m5\_\allowbreak{}expanded\_\allowbreak{}v2\_\allowbreak{}confirmation/\allowbreak{}release\_\allowbreak{}gate.json}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/VALIDATION_REPORT.md}{VALIDATION\_\allowbreak{}REPORT.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+M5 [M1] supplies the series. Quantile calibration [M2] provides context for the interval check. Point prediction and decision costs [M3] enter at different stages. No exchangeability guarantee is assumed for sequential retail demand.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{S. Makridakis, E. Spiliotis and V. Assimakopoulos (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting. 10.1016/j.ijforecast.2021.11.013}}
+
+\entry{M2}{\href{https://arxiv.org/abs/1905.03222}{Yaniv Romano, Evan Patterson, Emmanuel J. Candès (2019). Conformalized Quantile Regression. arXiv 1905.03222.}}
+
+\entry{M3}{\href{https://doi.org/10.1198/jasa.2011.r10138}{T. Gneiting (2011). Making and Evaluating Point Forecasts. JASA. 10.1198/jasa.2011.r10138}}
+
+\entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system}{ReviveCoding / state-aligned-stockout-inventory-system}\par}
+
+\end{document}
