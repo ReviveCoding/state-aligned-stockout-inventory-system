@@ -198,3 +198,5 @@ make verify-package-runtime
 ```
 
 The three archive checks are intentionally independent so tests and model-fitting stages do not duplicate heavy work in one long-lived process.
+
+[Technical report](TECHNICAL_REPORT.md)
