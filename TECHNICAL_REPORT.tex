@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize state-aligned-stockout-inventory-system}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Separating censored sales from demand in inventory planning}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Separating censored sales from demand in inventory planning\par}
 
@@ -46,11 +52,11 @@
 
 A sale records what could be supplied. When available stock limits sales, the observation gives a lower bound on demand. The M5 study evaluates recovery under controlled censoring and tests the inventory consequences of choosing forecasts subject to reliability constraints.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 The uncured sales series has equal MAE and absolute negative bias under artificial censoring. Recovery reduces underestimation substantially while introducing positive overshoots. The two effects can be reconstructed separately.
 
-\sub{Selection before confirmation}
+\section{Selection before confirmation}
 
 An initial 240-series cohort exposed a weakness in minimizing simulated cost without forecast constraints. A second deterministic cohort of 240 series starts at offset 240. The overlap check found no shared series. Keep calibration, validation and test origins separate.
 
@@ -67,11 +73,29 @@ Seasonal reference and selected router & Demand recovery and inventory cost & M5
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/tree/fbb540a3268f3fe03c062d693a866f389c694f58}{\texttt{fbb540a3268f}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{What can be inferred after stock runs out?}
+
+Let available inventory be $A$, latent demand $D$ and observed sales $S=\min(D,A)$. If $S<A$ then $D=S$ under this observation model. When $S=A$ the set of possible demands is the full interval $[A,\infty)$. For any $d\geq A$, replacing $D$ by $d$ leaves the observed sales unchanged. This establishes nonidentifiability on stockout rows without another assumption or measurement.
+
+\subsection{Information supplied by a censored observation}
+
+Under an integer demand model with conditional mass $p_\theta$ and CDF $F_\theta$, a likelihood contribution at known capacity has two forms.
+
+\mathline{\ell_i(\theta)=\begin{cases}\log p_\theta(S_i\mid X_i),&S_i<A_i,\\\log[1-F_\theta(A_i-1\mid X_i)],&S_i=A_i.\end{cases}}
+
+The second line sums the probability of every demand consistent with the recorded sale. It is an analytical benchmark for the recovery problem. If $A=0$ the event $D\geq0$ has probability one and supplies no information about the size of demand. Decisions based on fully stocked peers must therefore document comparability with the stockout state.
+
+\subsection{Controlled masking versus ordinary forecast uncertainty}
+
+On 10,414 controlled rows the drop in MAE is 1.13026, or 17.71\%. Absolute signed bias falls by 68.36\%. The observed upper-bound coverage at nominal 80\% and 95\% is 72.12\% and 91.28\%. Thus the lower absolute bias leaves appreciable uncertainty in the upper tail. This recovery exercise uses artificial censoring with a known target. It differs from interval calibration of a subsequent demand forecast.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -101,7 +125,44 @@ The reconstruction reduction uses rows where latent demand is known by construct
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How much recovered demand overshoots?}
+
+
+\section{Forecast and inventory outcomes on the same series}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.16\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.12\dimexpr\linewidth-54pt\relax}>{\raggedright\arraybackslash}p{0.13\dimexpr\linewidth-54pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Forecast & \bfseries\color{Teal} WAPE & \bfseries\color{Teal} Coverage & \bfseries\color{Teal} Width & \bfseries\color{Teal} Fill rate & \bfseries\color{Teal} Lost units & \bfseries\color{Teal} Cost \\
+\midrule
+production candidate & 0.3798 & 80.36\% & 20.63 & 94.61\% & 2776.7 & 86143 \\
+quantile gbm & 0.3730 & 82.20\% & 21.30 & 94.86\% & 2648.0 & 85562 \\
+reliability router & 0.3798 & 80.36\% & 20.63 & 94.61\% & 2776.7 & 86143 \\
+seasonal naive & 0.4551 & 75.62\% & 19.14 & 94.51\% & 2829.9 & 105268 \\
+tsb & 0.3957 & 79.26\% & 18.95 & 95.69\% & 2219.0 & 97147 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The data contract contains 53,760 observations for 240 series over indices 0 through 223. The forecast comparison uses 3,360 targets, consistent with 14 positions per series. Calibration origin 167 precedes the sequential update origins 181 and 195. Preserve the ordering when constructing residual windows. A residual realized after an origin cannot calibrate a prediction already emitted.
+
+The production candidate and reliability router share the selected comparison where the logged values coincide. Repeated labels for the same prediction do not supply a second evaluation. The interval-width comparison matters because a method can reach high coverage by widening every interval without improving its center.
+
+\subsection{Feedback in the inventory simulator}
+
+Let $Q_t$ denote arrivals and $I_t$ beginning inventory. With lost sales the recursion is $I_{t+1}=(I_t+Q_t-D_t)_+$. Recovered history affects the next order, so the next available sales can differ by policy even under the same latent demand path. A fixed sales replay suppresses this feedback channel.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.24105\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.19412\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.17727\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.17727\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.2103\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Update & \bfseries\color{Teal} Lost sales & \bfseries\color{Teal} Repeat events & \bfseries\color{Teal} Stockout rate & \bfseries\color{Teal} Total cost \\
+\midrule
+No recovery & 1,108.50 & 19 & 4.505\% & 83,793.94 \\
+State-aware & 943.86 & 17 & 4.219\% & 84,297.96 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The feedback run avoids 164.64 lost units at an additional cost of 504.02. An additional linear benefit of roughly 3.06 per recovered unit would offset the observed cost gap if this benefit were outside the simulator's existing accounting. Counting a sales penalty twice would bias that calculation. The comparison places a price on the tradeoff and does not change the recorded cost ranking.
+
+\section{How much recovered demand overshoots?}
 
 Define error $e$ as estimated minus known uncensored demand. Let $e_+$ and $e_-$ denote the positive and negative parts, both nonnegative. Use the same row weights for mean absolute error $A$ and signed bias $b$.
 
@@ -130,35 +191,61 @@ The mean error in each direction follows from the two published aggregates. Neit
 
 With a shortage price of one and the displayed hypothetical excess prices, the crossover is near 1.70. This loss prices reconstruction errors on artificially censored rows. Inventory cost also depends on timing, replenishment and future stock.
 
-\chaptertitle{04\quad VERIFICATION}{Forecast origin and dependence over time}
+
+
+\section{Experimental design and earlier evidence}
+
+\subsection{Sales censoring and the candidate set}
+
+{\small\sffamily\color{Muted}A1, pp. 2, 4, 5\par}\nopagebreak
+
+Observed retail sales can be censored by stockouts. When a product is unavailable, sales no longer represent unconstrained customer demand. A forecasting model trained directly on observed sales can learn a downward-biased demand signal, under-forecast future demand, and contribute to repeated stockout or under-ordering behavior.
+
+The pipeline is intentionally staged. It separates data contracts, recovery, forecasting, calibration, routing, operational simulation, and release evidence so that each layer can be tested and audited independently.
+
+The selection process is deliberately two-stage. First, candidates must satisfy validation WAPE, interval-sharpness, worst-slice, service-level, and related reliability guardrails. Second, among eligible candidates, the system evaluates validation inventory economics. Held-out test data is not used to choose the model or policy scale.
+
+The development cohort and confirmation cohort each contain 240 deterministic M5 series. The confirmation cohort uses a series offset of 240, and the cohort-disjointness check recorded zero overlapping series. This design matters because the development run surfaced an unconstrained cost-first selection defect. The final confirmation was run after the selection logic was constrained and repaired.
+
+\subsection{Information entering inventory control}
+
+{\small\sffamily\color{Muted}A1, p. 6\par}\nopagebreak
+
+Forecast candidates produce q10, q50, and q90 estimates. The pipeline uses q50-preserving quantile repair and sequential signed conformalized quantile updates. Calibration origins are separated from model-selection and held-out test origins so conformal residuals do not contaminate policy selection.
+
+The system generates correlated demand scenarios and reconciles hierarchy at both point and sample levels. This gives inventory simulation coherent demand paths across aggregation levels rather than treating each series independently without hierarchy constraints.
+
+The decision layer simulates periodic review with documented costs and policies. Outcomes include simulated total cost, fill rate, lost sales, repeat-stockout events, and closed-loop replay behavior. The simulation uses a common initial inventory state across candidate comparisons.
+
+Candidate WAPE, simulated cost, cost-win rate, fill rate, worst-slice regression, slice win rate, closed-loop cost/lost-sales/repeated-stockout behavior.
+
+\subsection{Evidence from early and limited-data trials}
+
+{\small\sffamily\color{Muted}A1, pp. 8, 9\par}\nopagebreak
+
+The small-data tracks are supporting evidence. The 240-series, development-disjoint M5 confirmation is the primary release-facing result.
+
+The project treats reproducibility and artifact safety as part of model reliability. A forecasting result is less credible when it cannot be installed in a clean environment, when a release archive contains local scratch data, or when a result cannot be traced to a manifest and checksum.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad series and forecast origin}
 
 Restore the uncensored labels only for scoring. Recompute both one-sided sums on the same 10,414 rows. Check the series exclusion list against the first cohort before reproducing the inventory comparison. In the feedback experiment allow the action to change future observable sales.
 
-\sub{Statistical considerations}
-
-At an origin $t$, information consists of records whose availability time is no later than $t$. A label with horizon $h$ can enter fitting only once its outcome has matured. If successive evaluation intervals overlap, even independently generated daily innovations can enter several losses.
-
-For a scalar sequence of paired differences with stationary autocovariance $\gamma_k$, expansion of the variance of a sum gives
-
-\mathline{\operatorname{Var}(\bar D)=\frac1T\left[\gamma_0+2\sum_{k=1}^{T-1}(1-k/T)\gamma_k\right].}
-
-Exactly $T-k$ ordered forward pairs are separated by lag $k$. Their reverse pairs give the factor of two. Treating observations as independent drops all lag terms. Positive serial correlation can therefore produce overly narrow uncertainty estimates.
-
-Choose temporal blocks to preserve the dependence relevant to the outcome. Carry both alternatives through the same block boundaries and recompute the endpoint. A short time span leaves few distinct histories. Compare block choices descriptively when the data cannot support a precise long-run variance estimate.
-
 \sub{Audit}
 
 Check the confirmation metrics and release report together. The distinct closed-loop replay records a cost increase of about 0.60\% and a 14.85\% reduction in lost sales. Its feedback changes subsequent observations. The 18.17\% saving therefore belongs to the specified inventory comparison only. Reproduction requires the configured M5 archive. Artificial censoring supplies known demand for evaluation and cannot establish latent demand in an actual stockout.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{state-aligned-stockout-inventory-system}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/README.md}{Project documentation}}
 
@@ -170,13 +257,25 @@ Check the confirmation metrics and release report together. The distinct closed-
 
 \entry{R5}{\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system/blob/fbb540a3268f3fe03c062d693a866f389c694f58/VALIDATION_REPORT.md}{VALIDATION\_\allowbreak{}REPORT.md}}
 
+
+
+\entry{A1}{Jinwoo Bae. \emph{State-Aligned Stockout-Aware Forecasting}. Author archive. Page references identify the material adapted in the experimental account.}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 M5 [M1] supplies the series. Quantile calibration [M2] provides context for the interval check. Point prediction and decision costs [M3] enter at different stages. No exchangeability guarantee is assumed for sequential retail demand.
 
+
+
+\textsf{\color{Teal}[S1]} Coverage and width must be evaluated together. The recovery upper bounds and the two-sided forecasting intervals use different targets.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://doi.org/10.1016/j.ijforecast.2021.11.013}{S. Makridakis, E. Spiliotis and V. Assimakopoulos (2022). M5 accuracy competition: Results, findings, and conclusions. International Journal of Forecasting. 10.1016/j.ijforecast.2021.11.013}}
 
@@ -186,9 +285,15 @@ M5 [M1] supplies the series. Quantile calibration [M2] provides context for the 
 
 \entry{M4}{\href{https://doi.org/10.1080/07350015.1995.10524599}{F. Diebold and R. Mariano (1995). Comparing Predictive Accuracy. JBES. 10.1080/07350015.1995.10524599}}
 
+
+
+\entry{S1}{\href{https://doi.org/10.1198/016214506000001437}{Tilmann Gneiting and Adrian E. Raftery (2007). Strictly proper scoring rules, prediction, and estimation. Journal of the American Statistical Association 102, 359-378.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/state-aligned-stockout-inventory-system}{ReviveCoding / state-aligned-stockout-inventory-system}\par}
 
